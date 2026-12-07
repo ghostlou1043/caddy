@@ -1,0 +1,22 @@
+services:
+  caddy-web:
+    image: ghcr.io/ghostlou1043/caddy-web:latest
+    container_name: caddy-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - ./caddy/config:/config
+    networks:
+      - caddy-net
+
+networks:
+  caddy-net:
+    name: caddy-net
+    driver: bridge
