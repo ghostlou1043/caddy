@@ -1,0 +1,33 @@
+# Optional alternative for sites behind Cloudflare's HTTP reverse proxy.
+# Copy to caddy/Caddyfile and replace example.com with your domain.
+{
+	servers {
+		trusted_proxies cloudflare {
+			interval 12h
+			timeout 15s
+		}
+		trusted_proxies_strict
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+example.com {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+
+	encode zstd gzip
+	log
+
+	route {
+		rate_limit {
+			zone per_client {
+				key {http.request.client_ip}
+				events 100
+				window 1m
+			}
+		}
+		# Replace with reverse_proxy app:8080 when the backend is ready.
+		respond "Caddy web behind Cloudflare is running."
+	}
+}

@@ -1,0 +1,25 @@
+{
+  "apps": {
+    "layer4": {
+      "servers": {
+        "tcp_proxy": {
+          "listen": [":15432"],
+          "routes": [
+            {
+              "handle": [
+                {
+                  "handler": "proxy",
+                  "upstreams": [
+                    {
+                      "dial": ["{env.L4_UPSTREAM}"]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+# Optional standalone TCP proxy; this does not start a database.
+# Run with: docker compose -f docker-compose.db.example.yml up -d
+name: caddy-db
+
+services:
+  caddy-db:
+    image: ghcr.io/ghostlou1043/caddy-db:latest
+    container_name: caddy-db
+    restart: unless-stopped
+    command: ["caddy", "run", "--config", "/etc/caddy/caddy.json"]
+    environment:
+      L4_UPSTREAM: ${L4_UPSTREAM:?Set L4_UPSTREAM to a reachable host:port in .env}
+    ports:
+      # Local access only by default; do not expose a database publicly.
+      - "127.0.0.1:15432:15432"
+    volumes:
+      - ./examples/caddy-l4.json:/etc/caddy/caddy.json:ro
+      - ./caddy-db/data:/data
+      - ./caddy-db/config:/config
+    networks:
+      - caddy-db-net
+
+networks:
+  caddy-db-net:
+    name: caddy-db-net
+    driver: bridge

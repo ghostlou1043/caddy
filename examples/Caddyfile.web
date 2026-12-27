@@ -1,0 +1,25 @@
+# Copy to caddy/Caddyfile and replace example.com with your domain.
+# This example assumes clients connect directly to Caddy (no trusted proxy).
+example.com {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+
+	encode zstd gzip
+	log
+
+	# Explicit route ordering ensures rate limiting runs before the response.
+	route {
+		rate_limit {
+			zone per_ip {
+				key {http.request.remote.host}
+				events 100
+				window 1m
+			}
+		}
+
+		# Replace this response with your application backend, for example:
+		# reverse_proxy app:8080
+		respond "Caddy web is running."
+	}
+}
